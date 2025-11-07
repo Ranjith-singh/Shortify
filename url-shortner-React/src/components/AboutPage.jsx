@@ -76,7 +76,7 @@ const AboutPage = () => {
             <motion.div whileHover= "hover"
             >
               <motion.h2 variants = {{hover:{color:"#f44336"}}}
-                className="sm:text-2xl font-bold text-slate-800">
+                className="sm:text-2xl font-bold text-slate-800 ">
                 Fast and Reliable
               </motion.h2>
               <p className="text-gray-600">

@@ -1,4 +1,5 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
+import toast from "react-hot-toast";
 
 const ContextApi = createContext();
 
@@ -13,6 +14,16 @@ export const ContextProvider = ({ children }) => {
         token,
         setToken,
     };
+
+    useEffect(() => {
+        if (token) {
+            localStorage.setItem("AccessToken", JSON.stringify(token));
+        } else {
+            localStorage.removeItem("AccessToken");
+            // setToken(false);
+            // toast.error("Invalid Token! Login again");
+        }
+    }, [token]);
 
     return <ContextApi.Provider value={sendData}>{children}</ContextApi.Provider>
 };

@@ -48,7 +48,7 @@ public class UserDetailsImpl implements UserDetails {
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // TODO Auto-generated method stub
         try {
-            return authorities;
+            return this.authorities;
         } catch (Exception e) {
             throw new UnsupportedOperationException("Unimplemented method 'getAuthorities'"+e);
         }

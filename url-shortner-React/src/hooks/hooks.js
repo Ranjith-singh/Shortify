@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "../api/api";
 
-export const useFetchTotalClicks = (token, onError, setToken) => {
+export const useFetchTotalClicks = (token, onError) => {
   const startDate = "2025-02-01";
   const endDate= new Date().toISOString().split('T')[0];
 
@@ -31,7 +31,7 @@ export const useFetchTotalClicks = (token, onError, setToken) => {
   });
 };
 
-export const useFetchShortUrls = (token, onError, setToken) => {
+export const useFetchShortUrls = (token, onError) => {
   return useQuery({
     queryKey: ["my-shortUrls"], // Unique query key
     queryFn: async () => {

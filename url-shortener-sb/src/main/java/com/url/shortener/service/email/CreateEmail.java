@@ -1,6 +1,12 @@
 package com.url.shortener.service.email;
 
 import java.util.Properties;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.stereotype.Component;
+
 import jakarta.mail.MessagingException;
 
 import jakarta.mail.Address;
@@ -11,6 +17,7 @@ import jakarta.mail.internet.MimeMessage;
 import com.google.api.client.util.Value;
 import com.url.shortener.dtos.EmailRequest;
 
+@Component
 public class CreateEmail {
 
     @Value("${app.base-url}")
@@ -19,21 +26,39 @@ public class CreateEmail {
     @Value("${spring.mail.username}")
     private static String fromEmail;
 
+    private static JavaMailSender javaMailSender;
+
+    public CreateEmail(JavaMailSender javaMailSender){
+        this.javaMailSender = javaMailSender;
+    }
+
     public static MimeMessage createEmail(EmailRequest emailRequest, String token) throws MessagingException{
             String toEmailAddress = emailRequest.getReceiverEmail();
-            // String fromEmailAddress = emailRequest.getSenderEmail();
+            String fromEmailAddress = emailRequest.getSenderEmail();
             String subject = emailRequest.getSubject();
 
             String resetLink =  emailRequest.getBody() + "/reset-password?token=" + token;
             String emailContent = buildEmailContent(resetLink);
-            Properties props = new Properties();
-            jakarta.mail.Session session = Session.getDefaultInstance(props, null);
+
+            // for smtp protocol of the java
+            // Properties props = new Properties();
+            // props.put("mail.smtp.port", "25");
+            // jakarta.mail.Session session = Session.getDefaultInstance(props, null);
             
-            MimeMessage email = new MimeMessage(session);
-            email.setFrom(fromEmail);
-            email.addRecipients(jakarta.mail.Message.RecipientType.TO,toEmailAddress);
-            email.setSubject(subject);
-            email.setContent(emailContent, "text/html; charset=utf-8");
+            // MimeMessage email = new MimeMessage(session);
+            // email.setFrom(fromEmail);
+            // email.addRecipients(jakarta.mail.Message.RecipientType.TO,toEmailAddress);
+            // email.setSubject(subject);
+            // email.setContent(emailContent, "text/html; charset=utf-8");
+
+            // configure sendGrid which handles the mail sending
+            MimeMessage email = javaMailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(email, true, "UTF8");
+            System.out.println("sender: "+fromEmailAddress);
+            helper.setFrom(fromEmailAddress);
+            helper.setTo(toEmailAddress);
+            helper.setSubject(subject);
+            helper.setText(emailContent, true);
             return email;
     }
 
@@ -54,9 +79,10 @@ public class CreateEmail {
                 <div class="container">
                     <h2>Password Reset Request</h2>
                     <p>You requested to reset your password. Click the button below to proceed:</p>
-                    <p><a href="%s" class="button">Reset Password</a></p>
+                    <p><a href="%s" style= color: #ffffff !important;" class="button">Reset Password</a>
+                    </p>
                     <p>If the button doesn't work, copy and paste this link into your browser:</p>
-                    <p>%s</p>
+                    <p style="color: #f5f2f2ff;">%s</p>
                     <p>This link will expire in 15 minutes for security reasons.</p>
                     <p>If you didn't request this reset, please ignore this email.</p>
                 </div>

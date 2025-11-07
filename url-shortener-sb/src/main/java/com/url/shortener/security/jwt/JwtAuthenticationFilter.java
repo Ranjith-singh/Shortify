@@ -30,11 +30,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         try {
-            // Skip JWT processing for public endpoints
+            // Skip JWT processing for endpoints
             String path = request.getServletPath();
-            if (path.startsWith("/api/auth/") || 
-                path.startsWith("/api/gmail/") ||
-                path.matches("/[a-zA-Z0-9]{6,12}")) {
+            if (path.startsWith("/api/auth/") ||
+                path.startsWith("/api/gmail/")) {
                 filterChain.doFilter(request, response);
                 return;
             }

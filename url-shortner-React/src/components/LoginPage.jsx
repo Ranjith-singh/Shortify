@@ -8,7 +8,7 @@ import { useStoreContext } from '../contextApi/ContextApi';
 
 let tokenTime;
 let timer;
-const logoutTime = 1000*60*60*24;
+const logoutTime = 17280000;
 
 const LoginPage = () => {
     const navigate = useNavigate();
@@ -52,7 +52,7 @@ const LoginPage = () => {
             //     console.log(time);
             // },1000)
             tokenTime = setTimeout(()=>{
-                clearInterval(timer);
+                // clearInterval(timer);
                 onLogOutHandler();
             },logoutTime);
 

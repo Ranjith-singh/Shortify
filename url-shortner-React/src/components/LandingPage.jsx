@@ -91,6 +91,7 @@ function LandingPage() {
           <motion.div
             initial="initial"
             whileHover="hover"
+            whileTap = "tap"
             className="relative w-full h-full max-w-[450px] max-h-[450px]" // adjust size as needed
           >
             <motion.img
@@ -100,6 +101,7 @@ function LandingPage() {
               variants={{
                 initial: { opacity: 1 },
                 hover: { rotate:1080,opacity: 0 },
+                tap : {rotate:1080, opacity:0}
               }}
               transition={{ duration: 1.5 }}
             />
@@ -110,6 +112,7 @@ function LandingPage() {
               variants={{
                 initial: { opacity: 0 },
                 hover: { rotate:1080, opacity: 1 },
+                tap : {rotate:1080, opacity:1}
               }}
               transition={{ duration: 1.5 }}
             />

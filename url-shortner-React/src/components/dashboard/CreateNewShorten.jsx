@@ -17,7 +17,7 @@ const CreateNewShorten = ({ setOpen, refetch }) => {
     reset,
     formState: { errors },
   } = useForm({
-    defaultValues: {
+      defaultValues: {
       originalUrl: "",
     },
     mode: "onTouched",
@@ -43,7 +43,7 @@ const CreateNewShorten = ({ setOpen, refetch }) => {
             });
           });
 
-          // await refetch();
+          await refetch();
           reset();
           setOpen(false);
     } catch (error) {

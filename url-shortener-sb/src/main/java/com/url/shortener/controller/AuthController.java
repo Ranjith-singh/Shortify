@@ -50,6 +50,12 @@ public class AuthController {
         return ResponseEntity.ok("User Registered Successfully");
     }
 
+    @PostMapping("/public/healthCheck")
+    public ResponseEntity<?> healthCheck(){
+        return ResponseEntity.ok().body("Active Backend!");
+    }
+
+    // currently not in use: gmail api
     @PostMapping("/public/email")
     public ResponseEntity<?> email(@RequestBody EmailRequest emailRequest) throws Exception{
         if(!userService.emailExists(emailRequest.getReceiverEmail())){

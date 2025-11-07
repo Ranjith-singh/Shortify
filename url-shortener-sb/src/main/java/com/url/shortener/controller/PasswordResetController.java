@@ -27,7 +27,7 @@ public class PasswordResetController {
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody EmailRequest emailRequest) {
         try {
-            // System.out.println("email: "+emailRequest);
+            System.out.println("email: "+emailRequest);
             String token = passwordResetService.requestPasswordReset(emailRequest);
             return ResponseEntity.ok().body(
                 Map.of("message", "Password reset link sent to your email",

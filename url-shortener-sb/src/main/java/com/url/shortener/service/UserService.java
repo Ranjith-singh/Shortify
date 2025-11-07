@@ -42,6 +42,8 @@ public class UserService {
     public JwtAuthenticationResponse authenticateUser(LoginRequest loginRequest){
         // System.out.println("Login attempt with email: " + loginRequest.getEmail());
         
+        // manual Db check would also work but authManager is safer
+        // 1. auto passwordEncoder 2. also makes chance for email based login
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
         );

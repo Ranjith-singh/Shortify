@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Graph from './Graph'
 import { dummyData } from '../../dummyData/Data'
 import { useStoreContext } from '../../contextApi/ContextApi'
@@ -9,6 +9,8 @@ import {FaLink} from 'react-icons/fa'
 import { href, useNavigate } from 'react-router-dom'
 import Loader from '../Loader'
 import toast from 'react-hot-toast'
+import { HttpStatusCode } from 'axios'
+import api from '../../api/api'
 
 const DashboardLayout = () => {
   const {token, setToken} = useStoreContext();
@@ -17,15 +19,58 @@ const DashboardLayout = () => {
   function onError(){
     console.log("Error");
   }
-  const {isLoading, data : myShortenUrls, refetch, error} = useFetchShortUrls(token, onError, setToken);
-  if(error?.response?.status === 403){
+
+  const logoutHandler = ()=>{
     localStorage.removeItem("AccessToken");
     setToken(false);
-    toast.error("Session Expired! Login again")
+    toast.error("Invalid Token! Session Expired")
     navigate("/login");
+
   }
 
-  const {isLoading: loader, data: totalClicks} = useFetchTotalClicks(token, onError, setToken);
+  // const validateAccessToken = ()=>{
+  //     try{
+  //       console.log("token: ",token);
+  //       const data = api.post("/api/urls/validate", {}, // empty body
+  //       {
+  //       headers: {
+  //             "Content-Type": "application/json",
+  //             Accept: "application/json",
+  //             Authorization: `Bearer ${token}`,
+  //           },
+  //     });
+  //     }
+  //     catch(error){
+  //       if(error?.response?.status === HttpStatusCode.Forbidden){
+  //         console.log("Error: ",error);
+  //         logoutHandler();
+  //       }
+  //     }
+  //   }
+
+  useEffect(() => {
+    const handleStorageChange = (event) => {
+      if (event.key === "AccessToken") {
+        logoutHandler();
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, []);
+
+  const {isLoading, data : myShortenUrls, refetch, error} = useFetchShortUrls(token, onError);
+  if(error?.response?.status === HttpStatusCode.Forbidden){
+    logoutHandler();
+    toast.error("Session Expired! Login again");
+  }
+
+  const {isLoading: loader, data: totalClicks, error: useFetchTotalClicksError} = useFetchTotalClicks(token, onError);
+  if(useFetchTotalClicksError?.response?.status === HttpStatusCode.Forbidden){
+    logoutHandler();
+  }
   const [shortenPopUp, setShortenPopUp] = useState(false);
   // const refetch = false;
 

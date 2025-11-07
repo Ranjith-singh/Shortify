@@ -12,6 +12,8 @@ import api from '../../api/api';
 import { Hourglass } from 'react-loader-spinner';
 import Graph from './Graph';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { HttpStatusCode } from 'axios';
 
 const ShortenItem = ({originalUrl, shortUrl, clickCount, createdDate}) => {
     const subDomain = import.meta.env.VITE_REACT_FRONT_END_URL.replace(
@@ -49,9 +51,16 @@ const ShortenItem = ({originalUrl, shortUrl, clickCount, createdDate}) => {
             setSelectedUrl("");
             // console.log(analyticsData);
             
-        } catch (error) {
-            navigate("/error");
-            console.log(error);
+        }
+        catch (error) {
+            if(error.response.data.status == HttpStatusCode.Forbidden){
+                navigate("/login");
+                toast.error("Session Expired! Login again")
+            }
+            else{
+                navigate("/error");
+                console.log(error);
+            }
         } finally {
             setLoader(false);
         }

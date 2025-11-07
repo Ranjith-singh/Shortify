@@ -97,7 +97,7 @@ App.jsx:
 
     hooks.js:
         useFetchShortUrls:
-            use the tenstack/react-query useQuery to fetch the shorturl's from backend and perform ops
+            use the tenstack/react-query useQuery to fetch the shorturl's from backend and perform ops of fetched data
             2 parts queryKey:[] and queryFn:()=>{}
             queryFn returns response.data which is then passed to the below select :
             in the select we can perform ops like sort, count etc and return the sorted data
@@ -121,6 +121,10 @@ App.jsx:
 
     shortenUrlPage:
         used for url based re-routing using useParams and useEffect from RRDom
+
+    contextApi:
+        you configure the setToken and provide it as json to contextApi.Provider
+        you can use useEffect to monitor the changes in the token value and add the similar useEffect in dashboard page
 
     className:
         text-[size]

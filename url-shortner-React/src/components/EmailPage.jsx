@@ -24,9 +24,10 @@ const Email = () => {
 
     const emailHandler = async(data) =>{
         setLoader(true);
-        // console.log("email: ",data["email"]);
+        const senderEmail = import.meta.env.SENDER_EMAIL??'shortifyurls@gmail.com';
+        console.log(senderEmail);
         const emailData = {
-            "senderEmail" : `${import.meta.env.SENDER_EMAIL}`,
+            "senderEmail" : `${senderEmail}`,
             "receiverEmail" : data["email"],
             "subject" : "Reset password Request",
             "body" : `${import.meta.env.VITE_FRONTEND_URL}`
@@ -38,10 +39,11 @@ const Email = () => {
                 emailData
             );
             reset();
-            toast.success("Email sent")
+            toast.success("Email sent! Check your Spam")
         } catch (error) {
             // navigate("/error");
             console.log(error);
+            navigate("/register");
             toast.error(`Email doesn't exists in the database, please Register`);
         }
         finally{

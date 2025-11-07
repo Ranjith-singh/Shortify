@@ -38,6 +38,25 @@ public class UrlMappingController {
     private UrlMappingService urlMappingService;
     private UserService userService;
 
+    @PostMapping("/validate")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<?> validateToken(Principal principal){
+            System.out.println("principle"+principal);
+            Authentication authentication = (Authentication) principal;
+            UserDetailsImpl userDetailsImpl = (UserDetailsImpl) authentication.getPrincipal();
+            try{
+                userService.findByEmail(userDetailsImpl.getEmail());
+                return ResponseEntity.ok().body(null);
+            }
+            catch(Exception exception){
+                return ResponseEntity.badRequest().body(exception);
+            }
+            // if(userService.emailExists(userDetailsImpl.getEmail())){
+            //     return ResponseEntity.ok().body(null);
+            // }
+            // return ResponseEntity.badRequest().body(null);
+    }
+
     @PostMapping("/shorten")
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<UrlMappingDTO> createShortUrl(@RequestBody Map<String, String> request,

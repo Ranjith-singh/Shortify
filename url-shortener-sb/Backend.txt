@@ -1,3 +1,64 @@
+Note:
+    we use beans, component and other annotations to predefine the classes or methods before running the application
+
+Spring Security:
+    UserDetailsImpl:
+        Build userDetailsImpl that implements the spring Security userDetails
+        create/build userDetails using the user model
+        override/provide custom methods for getAuthorities(), getPassword() and getUsername()
+            Authorities is collection<class extending GrantedAuthority>
+    Create UserDetailsImplService:
+        override the loadUserByUsername fromm spring Security UserDetailsService with your own for email
+            return the userDetailsImpl obj build using user
+    JwtAuthenticationFilter:
+        extends the class OncePerRequestFilter and override the doFilterInternal() with args HttpServletRequest and Response, filterChain
+        get the path form Request.getServletPath and skip filter for publically available paths
+        use jwtUtils dir for jwt related services
+        use jwtUtils.getHeader() to get authorization header using the request.getHeader()
+        check if jwt!=null and validate using jwtUtils.validate(jwtToken) else throw JwtRuntimeException:
+            use Jwts.parser().verifyWith((SecretKey) key).build().parseSignedClaims() to validate the token
+                where key = Keys.hmacshaKeyfor(Decoded base64 SecretKey)
+            get email from JwtUtils.getUsernameFromToken(jwtToken):
+                similar to validate method after parsing getPayload().getSubject()
+            get userDetails using loadUserByUsername
+            In the usernamePasswordAuthenticationToken pass the userDetails, credentials and authorities to get authentication
+                you can create your own for email but the class would be same except the ClassName
+            In authentication.setDetails() create new WebAuthenticationDetailsSource
+            pass the authentication to SecurityContextHolder.getContext.setAuthentication()
+        pass on the request to application or other filters using the filterChain.doFilter(request, Response);
+
+    Web Security config:
+        use userDetails service and configure Beans for
+            JwtAuthenticationFilter, passwordEncoder, authenticationManager and DaoAuthenticationProvider methods
+                in DaoAuthenticationProvider set custom for userDetailsService and passwordEncoder
+            use Spring Security's SecurityFilterChain filterChain(HttpSecurity http):
+                disable the AbstractHttpConfigurer:: using http.csrf()
+                    use .authorizeHttpRequests(auth.requestMatchers().permitAll()) to allows requests from different urls
+                    .anyRequest().authenticated()
+                http.AuthenticationProvider(DaoAuthenticationProvider)
+                http.addFilterBefore(JwtAuthenticationFilter,usernamePasswordAuthenticationFilter.class)
+                return the http.build()
+        
+    Create authentication during login request:
+        use authenticationManager to create usernamePasswordAuthenticationToken(email, password):
+            the authenticationManager internally calls the list of providerManagers like
+                DaoAuthenticationProvider, JwtAuthenticationProvider and sees which matches
+            since it is email and password DaoAuthenticationProvider is called because it support usernamePasswordAuthenticationToken
+            it calls the loadUserByUsername explicitly specified and passwordEncoder
+            then it returns the usernamePasswordAutehnticationToken(user,null,user.getAuthorities) - after authentication
+                when calling the usernamePasswordAutehnticationToken you only pass the email and password = before authentication
+            you can also verify by directly encoding the password and checking in db for email and encodedPassword match
+            but authenticationManager allows you for in future implementation of gmail based signUp etc
+        store the authentication in the SecurityContextHolder
+        use authentication.getPrinciple() to get UserDetailsImpl
+        pass the userDetailsImpl to JwtUtils.generateToken(userDetailsImpl):
+            get email and roles from userDetailsImpl
+            use Jwts.Builder().subject(email).claims(roles).issuedAt().expiration().signWith().compact()
+
+    Web Config:
+        implements the WebMvcConfigurer and override the addCorsMappings() to provide Cors policy
+        provide a Cors using CorsRegistry to provide mapping, methods, origins etc
+            
 changing authentication from username based to email based:
     firstly in auth controller provide email not username
     then in the usernamePasswordAutehnticationToken of the authenticationManager provide email as username
@@ -7,4 +68,63 @@ changing authentication from username based to email based:
         then typeCast to authentication and to userDetails using authentication.getPrinciple()
     then instead of using the userDetails.getUsername() use getEmail() to get the user
 
-email based login:
+forgot password email:
+    Using Smtp Service to send email:
+        Make sure to use latest jakarta dependency instead of javax (above 2 version)
+        Create a MimeMessage Obj imported from jakarta:
+            provide the reset link as url/reset-password/token inside the body
+            create Session using jakarta.mail.Session and pass it as arg to MimeMessage
+            in addRecipients() provide jakarta.mail.message.RecipientType.To and pass the receiver email form emailRequest Dto
+        Use JavaMailSender to send the message
+    Gmail api:
+        create MimeMessage Obj imported from jakarta
+        append the emailRequest Dto to it
+        create a Message Obj from the MimeMessage Obj
+            since gmail expects data in the form of Base64.encoded() and it is much faster to transfer data
+        you can also create a draft message in case the email is not send
+            to be able to retry without building email from scratch
+        Create a Gmail Service:
+            create JsonFactory = GsonFactory().getDefaultInstance() and scopes = GmailScopes.Gmail_Send
+            Create Credential getCredentials():
+                load credentials into the GoogleClientSecrets using the (JsonFactory, credentials.json)
+                Build GoogleAutherizationCodeFlow using the (NetHttpTransport, JsonFactory, GoogleClientSecrets, scopes)
+                    .setDataStoreFactory(provide the path for dir of token)
+                        so authentication is not required every time you try to send gmail
+                    .setAccess(offline) and build()
+                return new AuthorizationCodeInstalledApp(GoogleAutherizationCodeFlow, LocalServerReceiver.setPort().setHost()).authorize("user")
+            Create Gmail getService():
+                return new Gmail.Builder(NetHttpTransport, JsonFactory, Credential getCredentials()) and AppType.Build()
+        then send the email using Gmail Service getService().users().messages().send().execute()
+        cloud configurations:
+            create or select a project
+            enable the gmail service api
+            create a Oauth client for it
+            provide app type as Desktop
+            provide the email id's in the testUsers if you don't want to deploy the application
+        problems:
+            the credentials.json only work for authentication for localMachine
+            you can try changing the app type to web app and download creds.json or
+                using different class then LocalServerReceiver it won't work
+
+Creation of token based reset-password and passing as param to resetLink:
+    Create model and repo for PasswordResetToken
+    create a PasswordResetTokenService to interact with them
+    use UUID to create a randomToken and save it in the repo
+    before Resetting the password or during Resetting validate the token
+        using the expiryDate stored in repo during creation of token
+
+git copy main=dev:
+    git checkout main
+    git merge -s ours dev   # keeps main history but marks as merged
+    git checkout dev -- .   # overwrite with dev’s working tree
+    git commit -am "Replace main contents with dev"
+    git push origin main
+
+using sendGrid to send emails rather than gmail smtp server:
+    lets understand the config: when you specify the hosts and apiKey in the application.yml file
+        they are first loaded when an app is launched and specific beans are created for specific spring services like
+        SMTPService/SendGridService for spring.mail.* which creates autoLoads the beans to the JavaMailSender properties
+        when we @autowire/initialize the vars all the created beans are loaded into the variable
+    the springApp while using normal stmp protocol sends the request to stmp server of gmail specified
+    in case of sendGrid sends to the sendGrid endpoint which interns sends to the sendGrid mail server
+        which makes it more scalable and trusted and also improves performance compared to the stmp server of gmail
