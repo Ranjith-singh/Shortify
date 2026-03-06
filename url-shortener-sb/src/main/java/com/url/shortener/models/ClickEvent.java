@@ -13,7 +13,7 @@ import lombok.ToString;
 
 @Entity
 @Data
-@ToString(exclude = "urlMapping") 
+@ToString(exclude = "urlMapping")
 public class ClickEvent {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

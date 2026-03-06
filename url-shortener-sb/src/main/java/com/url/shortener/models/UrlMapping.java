@@ -26,7 +26,7 @@ public class UrlMapping {
     private int clickCount = 0;
     private LocalDateTime createdDate;
 
-    @ManyToOne
+    @ManyToOne()
     @JoinColumn(name = "user_id")
     private User user;
 

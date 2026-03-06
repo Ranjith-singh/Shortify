@@ -18,41 +18,39 @@ import com.url.shortener.dtos.RegisterRequest;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    @Autowired
-    private UserService userService;
+    // @Autowired
+    // private UserService userService;
+
+    private final UserService userService;
+    public AuthController(UserService userService){
+        this.userService= userService;
+    }
 
     // @PostMapping("/hello")
     // public ResponseEntity<?> hello(){
     //     return ResponseEntity.ok("User Registered Succesfully");
     // }
-
-    @PostMapping("/public/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
-        // System.out.println("Login attempt with email: " + loginRequest.getEmail());
-        return ResponseEntity.ok(userService.authenticateUser(loginRequest));
-    }
-    
-
     @PostMapping("/public/register")
     public ResponseEntity<?> registerUser(@RequestBody RegisterRequest registerRequest){
+        // if(userService.userExists(user)){
+        //     return ResponseEntity.badRequest().body("User Already Exists");
+        // }
+        if(userService.emailExists(registerRequest.getEmail())){
+            return ResponseEntity.badRequest().body("Email Already Exists");
+        }
         User user = new User();
         user.setUsername(registerRequest.getUsername());
         user.setPassword(registerRequest.getPassword());
         user.setEmail(registerRequest.getEmail());
         user.setRole("ROLE_USER");
-        // if(userService.userExists(user)){
-        //     return ResponseEntity.badRequest().body("User Already Exists");
-        // }
-        if(userService.emailExists(user)){
-            return ResponseEntity.badRequest().body("Email Already Exists");
-        }
         userService.registerUser(user);
         return ResponseEntity.ok("User Registered Successfully");
     }
 
-    @PostMapping("/public/healthCheck")
-    public ResponseEntity<?> healthCheck(){
-        return ResponseEntity.ok().body("Active Backend!");
+    @PostMapping("/public/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
+        // System.out.println("Login attempt with email: " + loginRequest.getEmail());
+        return ResponseEntity.ok(userService.authenticateUser(loginRequest));
     }
 
     // currently not in use: gmail api
@@ -75,4 +73,8 @@ public class AuthController {
         return ResponseEntity.ok("Password changed!!!");
     }
     
+    @PostMapping("/public/healthCheck")
+    public ResponseEntity<?> healthCheck(){
+        return ResponseEntity.ok().body("Active Backend!");
+    }
 }

@@ -40,8 +40,11 @@ public class UrlMappingController {
 
     @PostMapping("/validate")
     @PreAuthorize("hasRole('USER')")
-    public ResponseEntity<?> validateToken(Principal principal){
+    public ResponseEntity<?> validateToken(
+        // Authentication authentication,
+        Principal principal){
             System.out.println("principle"+principal);
+            // UserDetailsImpl userDetails= (UserDetailsImpl) authentication.getPrincipal();
             Authentication authentication = (Authentication) principal;
             UserDetailsImpl userDetailsImpl = (UserDetailsImpl) authentication.getPrincipal();
             try{

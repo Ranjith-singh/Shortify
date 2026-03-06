@@ -5,6 +5,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,8 +22,13 @@ import com.url.shortener.service.PasswordResetService;
 @RequestMapping("/api/auth")
 public class PasswordResetController {
     
-    @Autowired
+    // @Autowired
     private PasswordResetService passwordResetService;
+
+    public PasswordResetController(PasswordResetService passwordResetService,
+        PasswordEncoder passwordEncoder) {
+            this.passwordResetService= passwordResetService;
+    }
     
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody EmailRequest emailRequest) {

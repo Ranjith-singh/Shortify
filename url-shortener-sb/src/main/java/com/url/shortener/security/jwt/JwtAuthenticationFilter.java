@@ -50,6 +50,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
+            else{
+                throw new RuntimeException("Invalid Token");
+            }
         } catch (Exception e) {
             System.out.println("token validation failed! in filter");
             e.printStackTrace();

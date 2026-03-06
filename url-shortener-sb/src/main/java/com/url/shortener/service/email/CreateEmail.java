@@ -33,12 +33,9 @@ public class CreateEmail {
     }
 
     public static MimeMessage createEmail(EmailRequest emailRequest, String token) throws MessagingException{
-            String toEmailAddress = emailRequest.getReceiverEmail();
-            String fromEmailAddress = emailRequest.getSenderEmail();
-            String subject = emailRequest.getSubject();
-
-            String resetLink =  emailRequest.getBody() + "/reset-password?token=" + token;
-            String emailContent = buildEmailContent(resetLink);
+            // String toEmailAddress = emailRequest.getReceiverEmail();
+            // String fromEmailAddress = emailRequest.getSenderEmail();
+            // String subject = emailRequest.getSubject();
 
             // for smtp protocol of the java
             // Properties props = new Properties();
@@ -52,12 +49,14 @@ public class CreateEmail {
             // email.setContent(emailContent, "text/html; charset=utf-8");
 
             // configure sendGrid which handles the mail sending
+            String resetLink =  emailRequest.getBody() + "/reset-password?token=" + token;
+            String emailContent = buildEmailContent(resetLink);
             MimeMessage email = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(email, true, "UTF8");
-            System.out.println("sender: "+fromEmailAddress);
-            helper.setFrom(fromEmailAddress);
-            helper.setTo(toEmailAddress);
-            helper.setSubject(subject);
+            // System.out.println("sender: "+emailRequest.getSenderEmail());
+            helper.setFrom(emailRequest.getSenderEmail());
+            helper.setTo(emailRequest.getReceiverEmail());
+            helper.setSubject(emailRequest.getSubject());
             helper.setText(emailContent, true);
             return email;
     }

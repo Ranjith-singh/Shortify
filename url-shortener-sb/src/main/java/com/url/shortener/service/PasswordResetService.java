@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.UUID;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +22,16 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository tokenRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private PasswordEncoder passwordEncoder;
     
     public PasswordResetService(PasswordResetTokenRepository tokenRepository,
                                 UserRepository userRepository,
-                                EmailService emailService) {
+                                EmailService emailService,
+                                PasswordEncoder passwordEncoder) {
         this.tokenRepository = tokenRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
+        this.passwordEncoder= passwordEncoder;
     }
     
     public String requestPasswordReset(EmailRequest emailRequest){
@@ -58,7 +62,6 @@ public class PasswordResetService {
             tokenRepository.delete(resetToken);
             throw new RuntimeException("Token expired");
         }
-        
         return true;
     }
     
@@ -72,9 +75,11 @@ public class PasswordResetService {
         }
         
         User user = resetToken.getUser();
-        user.setPassword(encodePassword(changePasswordDto.getPassword()));
-        userRepository.save(user);
-        
+        // user.setPassword(encodePassword(changePasswordDto.getPassword()));
+        user.setPassword(passwordEncoder.encode(changePasswordDto.getPassword()));
+        // userRepository.save(user);
+        // since the class is annotated as transactional no need to save explicitly
+
         // Delete the used token
         tokenRepository.delete(resetToken);
     }

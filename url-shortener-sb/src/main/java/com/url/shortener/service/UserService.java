@@ -24,9 +24,11 @@ import java.io.IOException;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.transaction.Transactional;
 
 @Service
 @AllArgsConstructor
+@Transactional
 public class UserService {
     private PasswordEncoder passwordEncoder;
     private UserRepository userRepository;
